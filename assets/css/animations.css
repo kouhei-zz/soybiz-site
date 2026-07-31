@@ -1,0 +1,93 @@
+/* assets/css/animations.css - A〜F のアニメーション用スタイル */
+:root {
+  --accent: #0b6;
+  --muted: #f4f4f6;
+  --duration: 700ms;
+}
+/* ベーシックリセット */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color: #111; background: #fff; }
+.hero { min-height: 70vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg,#fff,#f7fbf9); position: relative; overflow: hidden; padding: 48px 16px; }
+.hero .hero-inner { max-width: 1100px; width: 100%; display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; text-align: center; }
+.hero-title { margin: 0; font-size: clamp(1.6rem, 4vw, 3rem); line-height: 1.05; color: #0b2; }
+.hero-sub { margin: 0; color: #445; }
+#hero-lottie { width: 240px; height: 240px; margin: 0 auto; }
+
+/* A. リビール */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(.99);
+  transition: opacity var(--duration) cubic-bezier(.2,.9,.3,1), transform var(--duration) cubic-bezier(.2,.9,.3,1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* B. パララックス */
+.parallax {
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll;
+  min-height: 50vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* C. ヒーロー ロードアニメ（CSS） */
+.hero-title.animate-in {
+  animation: heroFadeIn 900ms cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes heroFadeIn {
+  from { opacity: 0; transform: translateY(18px) scale(.995); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* D. SVG 描画 */
+#logo-svg { display: block; margin: 18px auto; }
+#logo-path {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  transition: stroke-dashoffset 1s ease;
+}
+
+/* F. マイクロインタラクション */
+.btn-cta {
+  --btn-bg: var(--accent);
+  background: var(--btn-bg);
+  color: white;
+  padding: .8rem 1.2rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  will-change: transform;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+.btn-cta:hover,
+.btn-cta:focus {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(11,102,85,0.12);
+  outline: none;
+}
+.card { background: white; padding: 1.25rem; border-radius: 12px; transition: transform 220ms cubic-bezier(.2,.9,.3,1), box-shadow 220ms; }
+.card:hover { transform: translateY(-6px) rotateX(2deg); box-shadow: 0 20px 40px rgba(16,24,40,0.08); }
+
+/* ripple element */
+.btn-ripple { position: absolute; transform: scale(0); border-radius: 50%; pointer-events: none; }
+
+/* 最適化 */
+.will-change-transform { will-change: transform; }
+
+/* アクセシビリティ: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .hero-title, .btn-cta, .card, #logo-path {
+    transition: none !important;
+    animation: none !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  #logo-path { stroke-dashoffset: 0; }
+}
