@@ -5,79 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SOY Biz</title>
 
+<!-- アニメーション用 CSS -->
+<link rel="stylesheet" href="/assets/css/animations.css">
+
+<!-- Optional: GSAP (高度なシーケンスを使う場合) -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script> -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script> -->
+
+<!-- Optional: lottie-web (ヒーローに Lottie を使う場合) -->
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.10.1/lottie.min.js" defer></script> -->
+
 <style>
-body{
-font-family:sans-serif;
-margin:0;
-background:#f5f7fa;
-color:#333;
-}
-
-header{
-background:#0078d4;
-color:white;
-padding:40px;
-text-align:center;
-}
-
-section{
-max-width:900px;
-margin:auto;
-padding:30px;
-}
-
-.card{
-background:white;
-padding:20px;
-margin:10px 0;
-border-radius:8px;
-box-shadow:0 1px 4px rgba(0,0,0,.1);
-}
-
-footer{
-text-align:center;
-padding:20px;
-background:#e5e5e5;
-}
+/* 既存の簡易スタイルを残します（必要なら併合して調整してください） */
+body{ font-family:sans-serif; margin:0; background:#f5f7fa; color:#333; }
+header{ background:#0078d4; color:white; padding:40px; text-align:center; }
+section{ max-width:900px; margin:auto; padding:30px; }
+.card{ background:white; padding:20px; margin:10px 0; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+footer{ text-align:center; padding:20px; background:#e5e5e5; }
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>SOY Biz</h1>
-<p>Microsoft 365・Power Platform 活用支援</p>
+  <h1>SOY Biz</h1>
+  <p>Microsoft 365・Power Platform 活用支援</p>
 </header>
 
-<section>
-
-<div class="card">
-<h2>サービス内容</h2>
-<p>
-Microsoft 365、Power Platform、
-業務効率化・DX推進を支援します。
-</p>
-</div>
-
-<div class="card">
-<h2>会社概要</h2>
-<p>
-SOY Biz
-</p>
-</div>
-
-<div class="card">
-<h2>お問い合わせ</h2>
-<p>
-<a href="mailto:kouhei@soy-biz.net">kouhei@soy-biz.net</a>
-</p>
-</div>
-
+<!-- Hero（Lottie を使う場合は #hero-lottie を使います） -->
+<section class="hero">
+  <div class="hero-inner">
+    <div id="hero-lottie" aria-hidden="true"></div>
+    <h1 class="hero-title reveal">Soybiz — 動きのあるサイトへようこそ</h1>
+    <p class="hero-sub reveal">クリエイティブで高速、アクセシブルな UI</p>
+    <a href="#contact" class="btn-cta reveal">問い合わせ</a>
+  </div>
 </section>
 
+<section>
+  <div class="card reveal">
+    <h2>サービス内容</h2>
+    <p>Microsoft 365、Power Platform、業務効率化・DX推進を支援します。</p>
+  </div>
+
+  <div class="card reveal">
+    <h2>会社概要</h2>
+    <p>SOY Biz</p>
+  </div>
+
+  <!-- パララックスのサンプル -->
+  <section class="panel parallax reveal" data-speed="0.18" style="background-image:url('/assets/img/bg-hero.jpg');">
+    <div style="padding:40px; color:#fff; text-align:center;">
+      <h2>ビジュアルセクション</h2>
+      <p>スクロールでゆっくり動く背景</p>
+    </div>
+  </section>
+
+  <div class="card reveal">
+    <h2>お問い合わせ</h2>
+    <p><a href="mailto:kouhei@soy-biz.net">kouhei@soy-biz.net</a></p>
+  </div>
+</section>
+
+<!-- SVG ロゴ（描画アニメ） -->
+<svg id="logo-svg" viewBox="0 0 200 50" role="img" aria-label="Soybiz logo" width="200">
+  <path id="logo-path" d="M10 40 L40 10 L80 40" stroke="#111" stroke-width="3" fill="none" />
+</svg>
+
 <footer>
-© SOY Biz
+  © SOY Biz
 </footer>
+
+<!-- アニメーション初期化スクリプト -->
+<script src="/assets/js/animations.js" defer></script>
+
+<!-- Lottie を使う場合（CDN を有効にしたら下行のコメントを外して JSON を指定） -->
+<!-- <script>window.initLottieHero('/assets/animations/hero.json');</script> -->
 
 </body>
 </html>
