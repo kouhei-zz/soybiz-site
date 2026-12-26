@@ -1,4 +1,4 @@
-import {DEMO,localRead,getPosts,el,renderPost,sorted} from "./common.js";
+import {DEMO,localRead,getPosts,el,renderPost,sorted} from "./common.js?v=20261226-breaks";
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search),demo=params.get("demo")==="1"; 
 try{let posts=await getPosts();if(demo){$("demo").hidden=false;const local=localRead(DEMO,[]);posts=[...posts.filter(x=>!local.some(y=>y.id===x.id)),...local.map(p=>({...p,publishedAt:posts.find(x=>x.id===p.id)?.publishedAt||p.publishedAt,links:p.links?.length?p.links:posts.find(x=>x.id===p.id)?.links||[]}))]}
 const detail=params.get("post");if(detail){const post=posts.find(p=>p.id===detail);if(!post)throw Error("記事が見つかりません");$("catalog").hidden=true;$("detail").hidden=false;$("back").href=demo?"/blog/?demo=1":"/blog/";renderPost($("article"),post);document.title=post.title+" | SOY Biz"}else{for(const c of [...new Set(posts.map(p=>p.category))].sort()){const o=el("option",c);o.value=c;$("category").append(o)}
