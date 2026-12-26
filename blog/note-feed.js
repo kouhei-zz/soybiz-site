@@ -10,5 +10,5 @@ export function renderNoteCard(root,p){
  const a=el("a"),src=thumbUrl(p.thumbnail);a.href=url;a.setAttribute("aria-label",p.title+"（noteで読む）");a.className="note-image-link";
  if(src){const img=el("img");img.src=src;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.className="note-thumb";img.addEventListener("error",()=>a.remove());a.append(img);root.append(a)}
  if(p.body)root.append(el("p",p.body,"post-summary note-excerpt"));
- const more=el("a","noteで続きを読む →","note-read-link");more.href=url;root.append(more);
+ const more=el("a","元記事(note)を読む →","note-read-link");more.href=url;root.append(more);
 }

@@ -1,5 +1,5 @@
 import {DEMO,localRead,getPosts,el,renderPost,sorted} from "./common.js?v=20261226-breaks";
-import {getNotePosts,renderNoteCard} from "./note-feed.js?v=20261226-1";
+import {getNotePosts,renderNoteCard} from "./note-feed.js?v=20261226-2";
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search),demo=params.get("demo")==="1"; 
 async function showEditorForAdmin(){try{const response=await fetch("/.auth/me",{cache:"no-store",credentials:"same-origin"});if(!response.ok)return;const {clientPrincipal:p}=await response.json();if(p?.identityProvider==="github"&&String(p.userDetails||"").toLowerCase()==="kouhei-zz"&&Array.isArray(p.userRoles)&&p.userRoles.includes("blog_admin"))$("editorLink").hidden=false;}catch{/* Keep link hidden when authentication is unknown. */}}
 void showEditorForAdmin();
