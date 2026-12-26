@@ -1,13 +1,13 @@
 const {app}=require("@azure/functions");
 const REPO="kouhei-zz/soybiz-site", BRANCH="main", PATH="blog/posts.json";
-function admin(req){try{const p=JSON.parse(Buffer.from(req.headers.get("x-ms-client-principal")||"","base64").toString("utf8"));return p.identityProvider==="github"&&Array.isArray(p.userRoles)&&p.userRoles.includes("blog-admin")}catch{return false}}
+function admin(req){try{const p=JSON.parse(Buffer.from(req.headers.get("x-ms-client-principal")||"","base64").toString("utf8"));return p.identityProvider==="github"&&typeof p.userDetails==="string"&&p.userDetails.toLowerCase()==="kouhei-zz"&&Array.isArray(p.userRoles)&&p.userRoles.includes("blog_admin")}catch{return false}}
 function valid(p){return p&&typeof p==="object"&&typeof p.id==="string"&&/^[a-z0-9-]{1,64}$/.test(p.id)&&typeof p.title==="string"&&p.title.trim().length>0&&p.title.length<=140&&typeof p.category==="string"&&p.category.trim().length>0&&p.category.length<=40&&Array.isArray(p.tags)&&p.tags.length<=12&&p.tags.every(t=>typeof t==="string"&&t.length<=60)&&typeof p.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&typeof p.body==="string"&&p.body.trim().length>0&&p.body.length<=20000&&typeof p.image==="string"&&(!p.image||(p.image.length<=240000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(p.image)))}
 const json=(status,data)=>({status,jsonBody:data,headers:{"Cache-Control":"no-store"}});
 app.http("blog-publish",{methods:["GET","POST"],authLevel:"anonymous",route:"blog-publish",handler:async(req)=>{
 if(!admin(req))return json(403,{message:"管理者権限が必要です。"});
-const token=process.env.BLOG_WRITE_TOKEN,origin=process.env.BLOG_ALLOWED_ORIGIN;
-if(req.method==="GET")return json(200,{ready:!!token&&origin==="https://www.soy-biz.net"});
-if(!token||origin!=="https://www.soy-biz.net")return json(503,{message:"GitHub書込設定が未完了です。"});
+const token=process.env.BLOG_WRITE_TOKEN,origin="https://www.soy-biz.net";
+if(req.method==="GET")return json(200,{ready:!!token});
+if(!token)return json(503,{message:"GitHub書込設定が未完了です。"});
 if(req.headers.get("origin")!==origin||!String(req.headers.get("content-type")||"").startsWith("application/json"))return json(403,{message:"許可されていないリクエストです。"});
 try{const raw=await req.text();if(Buffer.byteLength(raw)>300000)return json(413,{message:"記事が大きすぎます。"});let p;try{p=JSON.parse(raw)}catch{return json(400,{message:"記事形式が不正です。"})}if(!valid(p))return json(400,{message:"記事内容が不正です。"});p={id:p.id,title:p.title,category:p.category,tags:p.tags,date:p.date,body:p.body,image:p.image};
 const url="https://api.github.com/repos/"+REPO+"/contents/"+PATH,headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"SOY-Biz-CMS","Content-Type":"application/json"};

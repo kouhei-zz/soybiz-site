@@ -6,7 +6,7 @@
     {
       "route": "/api/blog-publish",
       "allowedRoles": [
-        "blog-admin"
+        "blog_admin"
       ]
     }
   ]
