@@ -8,6 +8,12 @@
       "allowedRoles": [
         "blog_admin"
       ]
+    },
+    {
+      "route": "/api/blog-link-preview",
+      "allowedRoles": [
+        "blog_admin"
+      ]
     }
   ]
 }
