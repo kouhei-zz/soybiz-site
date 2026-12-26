@@ -1,2 +1,3 @@
 export function hasDraftContent(p={}){return Boolean(String(p.title||"").trim()||String(p.category||"").trim()||String(p.body||"").trim()||(p.tags||[]).length||p.image)}
 export function sameArticleContent(a,b){if(!a?.id||a.id!==b?.id)return false;const norm=p=>JSON.stringify([String(p.title||"").trim(),String(p.category||"").trim(),(p.tags||[]).map(t=>String(t).trim()).filter(Boolean),String(p.body||"").trim(),p.image||""]);return norm(a)===norm(b)}
+export function hasPendingLinkUpgrade(draft,published){const links=Array.isArray(draft?.links)?draft.links:[],old=Array.isArray(published?.links)?published.links:[];return links.some(x=>{const prev=old.find(y=>y.url===x.url);return Boolean(x.image&&x.image!==prev?.image||x.title&&x.title!==x.site&&x.title!==prev?.title)})}
