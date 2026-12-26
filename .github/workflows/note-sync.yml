@@ -1,0 +1,59 @@
+name: Sync official note RSS
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/note-sync.yml'
+      - '.github/scripts/sync-note.py'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: soybiz-note-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch and validate official RSS
+        run: python3 .github/scripts/sync-note.py
+      - name: Save changed feed and request deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          changed=false
+          if ! git diff --quiet -- blog/note-posts.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add blog/note-posts.json
+            git commit -m 'Sync official note RSS'
+            git push origin HEAD:main
+            changed=true
+          fi
+          if [ "$changed" = true ]; then
+            gh workflow run azure-static-web-apps-thankful-smoke-07a91c110.yml --ref main
+          elif [ "$EVENT" != push ]; then
+            # Retry a missing deployment, without writing or re-fetching other note pages.
+            if ! python3 - <<'PY'
+          import json, pathlib, urllib.request
+          expected=json.loads(pathlib.Path("blog/note-posts.json").read_text())
+          req=urllib.request.Request("https://www.soy-biz.net/blog/note-posts.json",headers={"Cache-Control":"no-cache","User-Agent":"SOYBiz-RSS-deploy-check/1.0"})
+          try:
+              with urllib.request.urlopen(req,timeout=15) as r: actual=json.load(r)
+          except Exception:
+              raise SystemExit(1)
+          raise SystemExit(0 if actual==expected else 1)
+          PY
+            then
+              gh workflow run azure-static-web-apps-thankful-smoke-07a91c110.yml --ref main
+            fi
+          fi
