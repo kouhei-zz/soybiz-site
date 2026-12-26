@@ -1,0 +1,2 @@
+export function hasDraftContent(p={}){return Boolean(String(p.title||"").trim()||String(p.category||"").trim()||String(p.body||"").trim()||(p.tags||[]).length||p.image)}
+export function sameArticleContent(a,b){if(!a?.id||a.id!==b?.id)return false;const norm=p=>JSON.stringify([String(p.title||"").trim(),String(p.category||"").trim(),(p.tags||[]).map(t=>String(t).trim()).filter(Boolean),String(p.body||"").trim(),p.image||""]);return norm(a)===norm(b)}
