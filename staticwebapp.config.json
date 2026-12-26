@@ -4,6 +4,15 @@
   },
   "routes": [
     {
+      "route": "/blog/admin*",
+      "allowedRoles": [
+        "blog_admin"
+      ],
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "route": "/api/blog-publish",
       "allowedRoles": [
         "blog_admin"
@@ -15,5 +24,11 @@
         "blog_admin"
       ]
     }
-  ]
+  ],
+  "responseOverrides": {
+    "401": {
+      "statusCode": 302,
+      "redirect": "/.auth/login/github?post_login_redirect_uri=/blog/admin/"
+    }
+  }
 }
