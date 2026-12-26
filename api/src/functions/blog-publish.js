@@ -1,0 +1,15 @@
+const {app}=require("@azure/functions");
+const REPO="kouhei-zz/soybiz-site", BRANCH="test/blog-cms-20261226", PATH="blog/posts.json";
+function admin(req){try{const p=JSON.parse(Buffer.from(req.headers.get("x-ms-client-principal")||"","base64").toString("utf8"));return p.identityProvider==="github"&&Array.isArray(p.userRoles)&&p.userRoles.includes("blog-admin")}catch{return false}}
+function valid(p){return p&&typeof p==="object"&&typeof p.id==="string"&&/^[a-z0-9-]{1,64}$/.test(p.id)&&typeof p.title==="string"&&p.title.trim().length>0&&p.title.length<=140&&typeof p.category==="string"&&p.category.trim().length>0&&p.category.length<=40&&Array.isArray(p.tags)&&p.tags.length<=12&&p.tags.every(t=>typeof t==="string"&&t.length<=60)&&typeof p.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&typeof p.body==="string"&&p.body.trim().length>0&&p.body.length<=20000&&typeof p.image==="string"&&(!p.image||(p.image.length<=240000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(p.image)))}
+const json=(status,data)=>({status,jsonBody:data,headers:{"Cache-Control":"no-store"}});
+app.http("blog-publish",{methods:["GET","POST"],authLevel:"anonymous",route:"blog-publish",handler:async(req)=>{
+if(!admin(req))return json(403,{message:"管理者権限が必要です。"});
+const token=process.env.BLOG_WRITE_TOKEN,origin=process.env.BLOG_ALLOWED_ORIGIN;
+if(req.method==="GET")return json(200,{ready:!!token&&!!origin});
+if(!token||!origin)return json(503,{message:"GitHub書込設定が未完了です。"});
+if(req.headers.get("origin")!==origin||!String(req.headers.get("content-type")||"").startsWith("application/json"))return json(403,{message:"許可されていないリクエストです。"});
+try{const raw=await req.text();if(Buffer.byteLength(raw)>300000)return json(413,{message:"記事が大きすぎます。"});let p;try{p=JSON.parse(raw)}catch{return json(400,{message:"記事形式が不正です。"})}if(!valid(p))return json(400,{message:"記事内容が不正です。"});p={id:p.id,title:p.title,category:p.category,tags:p.tags,date:p.date,body:p.body,image:p.image};
+const url="https://api.github.com/repos/"+REPO+"/contents/"+PATH,headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"SOY-Biz-CMS","Content-Type":"application/json"};
+const get=await fetch(url+"?ref="+encodeURIComponent(BRANCH),{headers});if(!get.ok)return json(502,{message:"記事一覧の取得に失敗しました。"});const item=await get.json();const articles=JSON.parse(Buffer.from(item.content,"base64").toString("utf8"));if(!Array.isArray(articles))return json(502,{message:"記事一覧の形式が不正です。"});const data=JSON.stringify([p,...articles.filter(a=>a.id!==p.id)],null,2);if(Buffer.byteLength(data)>750000)return json(413,{message:"試作版の記事合計容量を超えました。"});const put=await fetch(url,{method:"PUT",headers,body:JSON.stringify({message:"Update test blog article",branch:BRANCH,sha:item.sha,content:Buffer.from(data).toString("base64")})});if(!put.ok)return json(put.status===409?409:502,{message:put.status===409?"同時更新がありました。再読み込みしてください。":"GitHubへの保存に失敗しました。"});const result=await put.json();return json(200,{commit:result.commit.sha});}catch{return json(500,{message:"記事の公開処理に失敗しました。"});}
+}});

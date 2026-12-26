@@ -1,0 +1,8 @@
+export const DRAFT="soybiz-blog-draft-v1", DEMO="soybiz-blog-demo-v1";
+export function localRead(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
+export function localWrite(key,val){localStorage.setItem(key,JSON.stringify(val))}
+export async function getPosts(){const r=await fetch("/blog/posts.json",{cache:"no-store"});if(!r.ok)throw Error("記事一覧を読み込めません");const data=await r.json();if(!Array.isArray(data))throw Error("記事形式が不正です");return data}
+export function el(tag,t,cls){const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n}
+export function safeImage(src){return typeof src==="string"&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(src)&&src.length<=240000}
+export function renderPost(root,p,full=true){root.replaceChildren();root.append(el("p",(p.category||"未分類")+" · "+(p.date||"下書き"),"meta"));root.append(el(full?"h1":"h2",p.title||"タイトル未入力"));const tags=el("div");for(const t of (p.tags||[]))tags.append(el("span",t,"tag"));root.append(tags);if(safeImage(p.image)){const im=el("img");im.src=p.image;im.alt="記事画像";root.append(im)}if(!full){root.append(el("p",(p.body||"").replace(/^[#\- ]+/gm,"").slice(0,110)+"…"));return}const body=el("div",undefined,"body");for(const line of (p.body||"").split("\n")){if(!line.trim())continue;if(line.startsWith("## "))body.append(el("h3",line.slice(3)));else if(line.startsWith("# "))body.append(el("h2",line.slice(2)));else if(line.startsWith("- "))body.append(el("p","• "+line.slice(2)));else body.append(el("p",line))}root.append(body)}
+export function sorted(posts){return [...posts].sort((a,b)=>String(b.date).localeCompare(String(a.date)))}
