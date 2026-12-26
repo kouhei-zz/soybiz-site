@@ -23,6 +23,12 @@
       "allowedRoles": [
         "blog_admin"
       ]
+    },
+    {
+      "route": "/api/linkedin/*",
+      "allowedRoles": [
+        "blog_admin"
+      ]
     }
   ],
   "responseOverrides": {

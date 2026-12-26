@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '.github/soybiz-linkedin-deliveries.json'
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
