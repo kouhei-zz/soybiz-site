@@ -1,5 +1,26 @@
 [
   {
+    "id": "38680a37-b407-4177-9fdc-41aa112dc364",
+    "title": "タモリ２",
+    "category": "タモリ",
+    "tags": [
+      "タモリ"
+    ],
+    "date": "2026-12-26",
+    "body": "タモさーーーん！！！！\nおあーーーー！\nありがとう！！\nhttps://news.yahoo.co.jp/pickup/6607653",
+    "image": "",
+    "publishedAt": "2026-12-26T12:17:32.705Z",
+    "updatedAt": "2026-12-26T12:17:32.705Z",
+    "links": [
+      {
+        "url": "https://news.yahoo.co.jp/pickup/6607653",
+        "title": "Mステ電撃卒業 いいともとリンク - Yahoo!ニュース",
+        "site": "Yahoo!ニュース",
+        "image": "https://news-pctr.c.yimg.jp/t/news-topics/images/tpc/2026/12/26/aab654f18ec0b7868987ca4a982c62ca5ec849bb036787dfd026918be4136cb8.jpg"
+      }
+    ]
+  },
+  {
     "id": "77f84d7a-8879-4896-bacb-09ea629a07a6",
     "title": "タモリ",
     "category": "タモリ",
