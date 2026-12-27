@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PERT｜クリティカルパスシミュレーター</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/assets/site-header.css"></head><body>
+<header class="site-header"><h1 class="site-title"><a href="/">SOY Biz</a></h1><p class="site-tagline">Microsoft 365・Power Platform 活用支援</p></header><nav class="site-subnav" aria-label="ページ移動"><a href="/">トップページ</a><a href="/simulators/">学習用メニュー</a></nav>
+<main class="shell">
+<div class="intro"><p class="eyebrow">体験でわかる 資格試験対策</p><h1>PERTシミュレーター</h1><p>作業時間を動かすと、どの経路がプロジェクト全体の納期を決めるかが見えてきます。</p></div>
+<div class="mnemonic"><div><span>行き</span><strong>最大</strong></div><div><span>帰り</span><strong>最小</strong></div><div><span>余裕</span><strong>引き算</strong></div></div>
+<nav class="tabs" aria-label="学習モード"><button id="simTab" class="selected" aria-selected="true">シミュレーション</button><button id="quizTab" aria-selected="false">演習問題 4問</button></nav>
+<section id="simPanel">
+<div class="card preset"><div><h2>どんな変化を試しますか？</h2><p>プリセットを選ぶか、図の作業ラベルをタップして日数を変更してください。</p></div><div class="buttons"><button data-case="base" class="selected">基本</button><button data-case="delay">非クリティカル作業の遅れ</button><button data-case="tie">複数経路が同時に最長</button><button data-case="short">クリティカル作業を短縮</button></div></div>
+<div class="mobile-live" role="status"><div>最短完了日<strong id="mDays"></strong></div><div>クリティカル作業<strong id="mCritical"></strong></div></div>
+<div class="workspace">
+<section class="card controls"><h2>作業時間を変える</h2><p class="hint">単位：日。各作業を1〜12日で調整。</p><div id="controls"></div><button id="reset" class="outline">基本に戻す</button></section>
+<section class="visual"><div class="metrics"><div class="big card"><span>最短完了日数</span><div><strong id="days"></strong><small> 日</small></div><p id="delta"></p></div><div class="big card critical"><span>クリティカル作業</span><strong id="critical"></strong><p id="pathCount"></p></div></div>
+<div class="card network"><h2>アローダイアグラム</h2><p>矢印は作業、丸は結合点（イベント）。矢印の向きに作業が進みます。</p><div class="stages" aria-label="学習の段階"><button data-stage="1">① 最早時刻</button><button data-stage="2">② 最遅時刻</button><button data-stage="3" class="selected">③ 余裕と経路</button></div>
+<div class="legend"><span><i class="crit-line"></i>余裕0（クリティカル）</span><span><i class="normal-line"></i>その他の作業</span></div>
+<div class="quick-edit"><label for="quickWork">作業</label><select id="quickWork" aria-label="変更する作業"></select><button id="minus" aria-label="1日短縮">−</button><strong id="quickDays"></strong><button id="plus" aria-label="1日延長">＋</button></div>
+<svg id="network" role="img" aria-label="結合点別の時刻とクリティカルパス" viewBox="0 0 740 380"></svg>
+<p class="note" id="stageNote"></p></div>
+<div class="card interpretation"><h2>今のネットワークでは</h2><p id="conclusion"></p><div id="paths" class="path-list"></div></div></section>
+</div>
+<section class="card walk"><h2>計算の手順を追う</h2><p>結合点を選ぶと、そこに入る作業と出る作業を使った計算式を表示します。</p><div id="nodes" class="buttons node-buttons"></div><div class="explanations"><article><h3>往路：最早結合点時刻 E</h3><p id="forward" class="formula"></p><p>合流点は全作業の完了を待つので最大。</p></article><article><h3>復路：最遅結合点時刻 L</h3><p id="backward" class="formula"></p><p>どの後続作業も遅らせないように最小。</p></article></div></section>
+<section class="card table-card"><h2>作業の余裕時間（総余裕）</h2><p>総余裕 = 到着結合点の最遅時刻 − 出発結合点の最早時刻 − 作業日数</p><div class="scroll"><table><thead><tr><th>作業</th><th>結合点</th><th>日数</th><th>最早開始</th><th>最遅開始</th><th>総余裕</th></tr></thead><tbody id="tasks"></tbody></table></div><div id="detail" class="note"></div></section>
+</section>
+<section id="quizPanel" class="card quiz" hidden><div class="quizhead"><div><p class="eyebrow">オリジナル問題</p><h2>PERT 4問チャレンジ</h2></div><strong id="progress"></strong></div><p class="hint">問題ごとに作業条件を読み、自力で考えてから解答してください。</p><div id="quizBody"></div><div class="quizactions"><button id="check" disabled>解答を確認</button><button id="next" hidden>次の問題</button><button id="restart" hidden>もう一度挑戦</button></div></section>
+<footer>学習用のアローダイアグラム（確定した作業日数を使用）。<br><a href="/simulators/">学習用メニューへ戻る</a></footer>
+</main><script src="calc.js"></script><script src="app.js"></script></body></html>
