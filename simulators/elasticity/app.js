@@ -1,0 +1,17 @@
+'use strict';(()=>{
+const U=Study,{fmt:F,chart,svg,line,txt,html,metrics,slider,bind}=U,{calc}=Elasticity;
+const base={P0:1000,Q0:100,E:.5,change:10},cases=[['非弾力的・値上げ',{}],['弾力的・値上げ',{E:2}],['単位弾力性',{E:1}],['弾力的・値下げ',{E:2,change:-20}],['非弾力的・値下げ',{change:-20}],['価格変更なし',{change:0}]],fields=[['E','需要の価格弾力性（絶対値）',.2,2.5,.1,''],['change','価格変化率',-30,30,1,'%'],['P0','変更前の価格',100,3000,100,'円'],['Q0','変更前の需要量',20,500,10,'個']];
+let s={...base};const signed=v=>(v>1e-9?'+':'')+F(Math.abs(v)<1e-9?0:v,2)+'%';
+function controls(){html('controls',fields.map(([id,l,min,max,step,unit])=>slider(id,l,min,max,step,s[id],unit)).join('')+'<p class="equation">弾力性 &gt; 1：弾力的<br>弾力性 = 1：単位弾力性<br>弾力性 &lt; 1：非弾力的</p>');fields.forEach(([id,l,min,max,step,unit])=>bind(id,unit,n=>{s[id]=n;U.clearPreset();render()}))}
+function render(){const a=calc(s);metrics([['売上高の変化',signed(a.revenueChange),a.revenueChange< -1e-9],['需要量の変化',signed(a.qChange),a.qChange< -1e-9],['変更後の価格',F(a.p,0)+'円'],['変更後の需要量',F(a.q,1)+'個'],['変更後の売上高',F(a.revenue,0)+'円'],['価格弾力性',F(s.E,1)]]);
+const info=s.E>1?'弾力的：値上げで売上高は減少、値下げで売上高は増加。':s.E<1?'非弾力的：値上げで売上高は増加、値下げで売上高は減少。':'単位弾力性：この一定弾力性モデルでは、価格が変わっても売上高は一定。';
+let vals=Array.from({length:121},(_,i)=>calc(s,-30+i*.5)),x=p=>77+(p-(s.P0*.7))/(s.P0*.6)*450,content='';
+function graph(kind,top,col,label){let max=Math.max(...vals.map(v=>v[kind]))*1.08,yy=v=>top+135-v/max*135;let draw=txt(77,top-13,label,'font-weight="700"');for(let i=0;i<=3;i++){let v=max*i/3;draw+=line(77,yy(v),527,yy(v),'#dce4eb')+txt(68,yy(v)+4,F(v,0),'text-anchor="end"')}for(let d=-30;d<=30;d+=15){let p=s.P0*(1+d/100);draw+=line(x(p),top,x(p),top+135,'#e0e8ef')+txt(x(p),top+154,F(p,0),'text-anchor="middle"')}draw+=line(77,top+135,530,top+135,'#556c81','stroke-width="2"')+line(77,top+135,77,top,'#556c81','stroke-width="2"');draw+='<polyline points="'+vals.map(v=>x(v.p)+','+yy(v[kind])).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3"/>';const original=calc(s,0);draw+=line(x(s.P0),top,x(s.P0),top+135,'#8194aa','stroke-dasharray="5 4"')+'<circle cx="'+x(s.P0)+'" cy="'+yy(original[kind])+'" r="6" fill="white" stroke="#8194aa" stroke-width="2"/><circle cx="'+x(a.p)+'" cy="'+yy(a[kind])+'" r="6" fill="'+col+'"/>';return draw}
+content+=graph('q',32,'#2361aa','需要量（個）')+graph('revenue',239,'#075c55','売上高（円）')+txt(527,420,'価格（円）','text-anchor="end"');
+chart('価格・需要量・売上高',svg(content,560,430)+'<div class="legend"><span>○ 変更前</span><span>● 変更後</span><span style="color:#2361aa"><i></i>需要量</span><span style="color:#075c55"><i></i>売上高</span></div>',info);
+html('explain','<p class="equation">価格弾力性（絶対値） = |需要量の変化率 ÷ 価格の変化率|（微小変化）</p><p>価格：'+F(s.P0,0)+'円 → '+F(a.p,0)+'円（'+signed(s.change)+'）<br>需要：'+F(s.Q0,0)+'個 → '+F(a.q,1)+'個（'+signed(a.qChange)+'）<br>売上高：'+F(a.base,0)+'円 → <b>'+F(a.revenue,0)+'円（'+signed(a.revenueChange)+'）</b></p><p class="equation">'+info+'</p><p>需要関数：Q = Q₀ × (P/P₀)<sup>−ε</sup><br>売上高 = P × Q。価格の比率に対する売上高の倍率は (P/P₀)<sup>1−ε</sup>。</p><p class="hint">グラフは価格を横軸とする比較グラフ（通常の需要曲線では縦軸価格・横軸数量）。全価格で弾力性一定の教材モデル。大幅な価格変更では単純な変化率の比ではなく、この関数で厳密に計算。</p>')}
+U.presets(cases,i=>{s={...base,...cases[i][1]};controls();render()});controls();render();U.tabQuiz([
+['価格が1%上がると需要量が約2%減少する。価格弾力性の絶対値は？',['0.5','1','2'],2,'|−2%÷1%|＝2。'],
+['価格弾力性が1より大きい場合、ほかの条件が不変のもとで小幅な値上げをすると売上高は？',['増加','減少','必ず一定'],1,'数量の減少率が価格上昇率を上回るので、売上高は減少します。'],
+['価格弾力性が1より小さい場合、小幅な値下げで売上高は？',['増加','減少','必ず一定'],1,'数量増加の効果が価格低下の効果より小さくなるため、売上高は減少。'],
+['一定弾力性モデルで弾力性がちょうど1なら？',['値上げで売上増','値下げで売上増','価格を変えても売上高は一定'],2,'売上高は価格比率の1−ε乗＝0乗なので一定。']]);})();

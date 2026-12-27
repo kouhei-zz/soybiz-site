@@ -1,0 +1,1 @@
+'use strict';(function(root){function calc(s,pct=s.change){const p=s.P0*(1+pct/100),q=s.Q0*Math.pow(p/s.P0,-s.E),revenue=p*q,base=s.P0*s.Q0;return {p,q,revenue,base,qChange:(q/s.Q0-1)*100,revenueChange:(revenue/base-1)*100}}root.Elasticity={calc};if(typeof module==='object')module.exports=root.Elasticity})(typeof window==='object'?window:globalThis);

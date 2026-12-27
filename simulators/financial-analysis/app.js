@@ -1,0 +1,22 @@
+'use strict';(()=>{
+const U=Study,{fmt:F,chart,svg,line,txt,rect,html,metrics,slider,bind}=U,{calc}=Financial;
+const base={sales:1200,cost:720,sga:360,interest:20,tax:30,current:400,fixed:600,short:250,long:350};
+const cases=[['基本',{}],['利益率改善',{cost:600}],['売上増加',{sales:1500,cost:900}],['借入金増加',{current:600,long:650,interest:40}],['短期返済・現金流出',{current:220,short:70}],['債務超過',{current:100,short:400,long:600}]];
+let s={...base};const pl=[['sales','売上高',200,2000,20],['cost','売上原価',0,1600,20],['sga','販管費',0,1000,20],['interest','支払利息',0,100,5],['tax','税率（簡略）',0,50,5,'%']],bs=[['current','流動資産',50,1000,10],['fixed','固定資産',100,1500,10],['short','流動負債',0,1000,10],['long','固定負債',0,1300,10]];
+function controls(){let group=(arr)=>arr.map(([id,l,min,max,step,unit])=>slider(id,l,min,max,step,s[id],unit||'万円')).join('');html('controls','<div class="product"><h4>P/L（損益計算書）</h4>'+group(pl)+'</div><div class="product"><h4>B/S（貸借対照表）</h4>'+group(bs)+'</div><p class="hint">純資産は資産−負債で自動計算。期中平均残高と期末残高が等しいと仮定します。</p>');for(let [id,l,min,max,step,unit] of [...pl,...bs])bind(id,unit||'万円',n=>{s[id]=n;U.clearPreset();render()})}
+const pct=n=>Number.isFinite(n)?F(n,1)+'%':'算出不可',times=n=>Number.isFinite(n)?F(n,2)+'倍':'算出不可';
+function render(){let a=calc(s);metrics([['総資産営業利益率（ROA）',pct(a.roa),a.roa<0],['自己資本利益率（ROE）',pct(a.roe),!Number.isFinite(a.roe)||a.roe<0],['流動比率',pct(a.currentRatio)],['自己資本比率',pct(a.equityRatio),a.equity<0],['総資産回転率',F(a.turn,2)+'回'],['売上高営業利益率',pct(a.opMargin),a.opMargin<0]]);
+let max=Math.max(a.assets,a.liab,1),scale=340/max;let content=txt(10,22,'資産合計 '+F(a.assets)+'万円','font-weight="700"')+txt(298,22,'負債・純資産','font-weight="700"');
+const h=n=>n*scale, top=38, x1=20,x2=300,w=220;
+content+=rect(x1,top,w,h(s.current),'#2361aa')+rect(x1,top+h(s.current),w,h(s.fixed),'#749ec7')+rect(x2,top,w,h(s.short),'#a54e1f')+rect(x2,top+h(s.short),w,h(s.long),'#d59165');
+if(a.equity>0)content+=rect(x2,top+h(a.liab),w,h(a.equity),'#087468');
+function mark(x,y,label,n){if(n>0&&h(n)>23)return txt(x+w/2,y+h(n)/2+5,label+' '+F(n),'text-anchor="middle" style="fill:white;font-weight:700"');return ''}
+content+=mark(x1,top,'流動資産',s.current)+mark(x1,top+h(s.current),'固定資産',s.fixed)+mark(x2,top,'流動負債',s.short)+mark(x2,top+h(s.short),'固定負債',s.long);
+if(a.equity>0)content+=mark(x2,top+h(a.liab),'純資産',a.equity);content+=line(10,top+h(a.assets),548,top+h(a.assets),'#233b52','stroke-dasharray="5 4"');if(a.equity<0)content+=rect(x2,top+h(a.assets),w,h(-a.equity),'none','stroke="#a13825" stroke-width="3" stroke-dasharray="6 4"')+txt(410,Math.min(410,top+h(a.liab)+20),'債務超過 '+F(-a.equity)+'万円','text-anchor="middle" style="fill:#a13825;font-weight:700"');
+chart('貸借対照表（B/S）の構造',svg(content,560,430)+'<div class="legend"><span style="color:#2361aa"><i></i>流動資産</span><span style="color:#749ec7"><i></i>固定資産</span><span style="color:#a54e1f"><i></i>流動負債</span><span style="color:#d59165"><i></i>固定負債</span><span style="color:#087468"><i></i>純資産</span></div>','資産 '+F(a.assets)+'万円 = 負債 '+F(a.liab)+'万円 ＋ 純資産 '+F(a.equity)+'万円。'+(a.equity<=0?' 自己資本が正でないためROE等は算出しません。':''));
+html('explain','<p class="equation">ROA（営業利益基準）= 売上高営業利益率 × 総資産回転率<br>'+pct(a.opMargin)+' × '+F(a.turn,2)+'回 ≒ '+pct(a.roa)+'</p><p class="equation">ROE = 売上高当期純利益率 × 総資産回転率 × 財務レバレッジ<br>'+pct(a.netMargin)+' × '+F(a.turn,2)+'回 × '+times(a.leverage)+' ≒ '+pct(a.roe)+'</p><div class="tablewrap"><table><thead><tr><th>P/L項目</th><th>万円</th></tr></thead><tbody>'+[['売上高',s.sales],['売上総利益',a.gross],['営業利益',a.op],['経常利益',a.ordinary],['法人税等（簡略）',a.tax],['当期純利益',a.net]].map(([l,v])=>'<tr><td>'+l+'</td><td>'+F(v,1)+'</td></tr>').join('')+'</tbody></table></div><h4>安全性の計算</h4><p>流動比率 = 流動資産 ÷ 流動負債 × 100 = <b>'+pct(a.currentRatio)+'</b><br>自己資本比率 = 純資産 ÷ 総資産 × 100 = <b>'+pct(a.equityRatio)+'</b><br>固定長期適合率 = 固定資産 ÷ (純資産＋固定負債) × 100 = <b>'+pct(a.fixedLong)+'</b></p><p class="hint">ROAの利益定義は問題文で確認。このモデルのROAは営業利益基準、純利益基準のROAは '+pct(a.netRoa)+'。営業外損益は支払利息のみ、特別損益・税効果なし、赤字時の税を0とする簡略モデル。表示値の丸めにより積は概算。</p>')}
+U.presets(cases,i=>{s={...base,...cases[i][1]};controls();render()});controls();render();U.tabQuiz([
+['売上高1,200万円、営業利益120万円、総資産1,000万円。営業利益基準ROAは？',['10%','12%','120%'],1,'営業利益120÷総資産1,000×100＝12%。'],
+['純利益70万円、自己資本400万円ならROEは？',['7%','17.5%','40%'],1,'純利益70÷自己資本400×100＝17.5%。'],
+['流動資産400万円、流動負債250万円なら流動比率は？',['62.5%','150%','160%'],2,'400÷250×100＝160%。'],
+['売上高純利益率と総資産回転率が一定で、財務レバレッジが増加（利益がプラス）したら？',['ROEは上昇する','ROEは低下する','必ず安全性も上がる'],0,'ROE＝純利益率×総資産回転率×財務レバレッジ。負債増加は安全性を悪化させる可能性があります。']]);})();
