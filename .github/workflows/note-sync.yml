@@ -1,13 +1,7 @@
 name: Sync official note RSS
+# Manual snapshot refresh only; Journal now obtains official RSS at view time.
 on:
-  schedule:
-    - cron: '13,43 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/note-sync.yml'
-      - '.github/scripts/sync-note.py'
 permissions:
   contents: write
   actions: write
