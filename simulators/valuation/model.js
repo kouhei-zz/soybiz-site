@@ -1,0 +1,2 @@
+'use strict';
+(function(root){const calc=s=>{if(s.mode==='per')return {price:s.eps*s.per,book:s.bps,ratio:s.bps>0?s.eps*s.per/s.bps:NaN};let rate=s.mode==='ddm'?s.ke:s.wacc;if(rate<=s.g)return {invalid:true};if(s.mode==='ddm')return {price:s.d1/((rate-s.g)/100)};let enterprise=s.fcf/((rate-s.g)/100),equity=enterprise+s.cash-s.debt;return {enterprise,equity,price:equity/s.shares}};root.Valuation={calc};if(typeof module==='object')module.exports=root.Valuation})(typeof window==='object'?window:globalThis);

@@ -1,0 +1,1 @@
+'use strict';(function(root){function calc(p){const gross=p.sales*p.margin/100,turn=p.sales/p.stock;return {...p,gross,turn,cross:p.margin*turn}}root.CrossRatio={calc};if(typeof module==='object')module.exports=root.CrossRatio})(typeof window==='object'?window:globalThis);
