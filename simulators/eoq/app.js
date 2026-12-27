@@ -1,0 +1,18 @@
+'use strict';(()=>{
+const U=Study,{fmt:F,chart,svg,line,txt,html,metrics,slider,bind}=U,{calc,cost}=EOQ;
+const base={D:10000,S:500,H:100,Q:500},cases=[['基本',{}],['少量ずつ発注',{Q:100}],['まとめて発注',{Q:1000}],['発注費用が高い',{S:1500}],['保管費用が高い',{H:300}],['需要が2倍',{D:20000}]],fields=[['D','年間需要量',1000,20000,500,'個'],['S','1回の発注費用',100,2000,50,'円'],['H','1個の年間保管費用',50,500,10,'円'],['Q','1回の発注量',10,2000,1,'個']];
+let s={...base};
+function controls(){html('controls',fields.map(([id,l,min,max,step,unit])=>slider(id,l,min,max,step,s[id],unit)).join('')+'<button id="optimal" class="primary" style="width:100%">最適な発注量に合わせる</button>');fields.forEach(([id,l,min,max,step,unit])=>bind(id,unit,n=>{s[id]=n;U.clearPreset();render()}));U.$('optimal').onclick=()=>{s.Q=calc(s).best;U.$('Q').value=s.Q;U.$('QOut').textContent=F(s.Q,0)+'個';U.clearPreset();render()}}
+function render(){let a=calc(s);metrics([['経済的発注量（連続値）',F(a.optimum,1)+'個'],['現在の年間関連費用',F(a.total,0)+'円'],['最適整数発注量',F(a.best,0)+'個'],['年間発注費用',F(a.order,0)+'円'],['年間保管費用',F(a.hold,0)+'円'],['整数最適との差',F(Math.max(0,a.total-a.bestCost),0)+'円']]);
+let lo=Math.max(1,Math.min(a.optimum*.25,s.Q*.8)),hi=Math.max(a.optimum*2,s.Q*1.15,200),max=Math.max(cost(s,lo).total,cost(s,hi).total)*1.08,x=q=>68+(q-lo)/(hi-lo)*460,y=v=>270-v/max*232,content='';
+for(let i=0;i<=4;i++){let val=max*i/4;content+=line(68,y(val),528,y(val),'#d9e2eb')+txt(58,y(val)+4,F(val/1000,0)+'千','text-anchor="end"')}for(let i=0;i<=4;i++){let q=lo+(hi-lo)*i/4;content+=line(x(q),38,x(q),270,'#e5eaf0')+txt(x(q),291,F(q,0),'text-anchor="middle"')}
+content+=line(68,270,533,270,'#556c81','stroke-width="2"')+line(68,270,68,32,'#556c81','stroke-width="2"')+txt(68,19,'年間費用（円）','font-weight="700"')+txt(528,315,'発注量（個）','text-anchor="end"');
+for(let [key,col] of [['order','#2361aa'],['hold','#a54e1f'],['total','#075c55']]){let points=[];for(let i=0;i<=160;i++){let q=lo+(hi-lo)*i/160;points.push(x(q)+','+y(cost(s,q)[key]))}content+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3"/>'}
+content+=line(x(a.optimum),38,x(a.optimum),270,'#075c55','stroke-dasharray="5 4"')+'<circle cx="'+x(a.optimum)+'" cy="'+y(a.min)+'" r="6" fill="#075c55"/>'+line(x(s.Q),38,x(s.Q),270,'#243c52','stroke-dasharray="2 5"')+'<circle cx="'+x(s.Q)+'" cy="'+y(a.total)+'" r="6" fill="white" stroke="#243c52" stroke-width="3"/>';
+chart('発注費用と保管費用のトレードオフ',svg(content,560,326)+'<div class="legend"><span style="color:#2361aa"><i></i>発注費用</span><span style="color:#a54e1f"><i></i>保管費用</span><span style="color:#075c55"><i></i>合計費用・最小点 ●</span><span>○ 現在の発注量</span></div>','EOQでは発注費用と保管費用が等しくなり、合計費用が最小になります。購入単価が一定なので仕入費は比較対象に含めません。');
+html('explain','<p class="equation">EOQ = √(2DS ÷ H)<br>= √(2 × '+F(s.D,0)+' × '+F(s.S,0)+' ÷ '+F(s.H,0)+') = '+F(a.optimum,2)+'個</p><p>現在の発注回数（年間換算）= D ÷ Q = '+F(a.frequency,2)+'回<br>平均在庫 = Q ÷ 2 = '+F(a.average,1)+'個</p><p>年間発注費用 = D/Q × S = '+F(a.order,0)+'円<br>年間保管費用 = Q/2 × H = '+F(a.hold,0)+'円<br>合計 = <b>'+F(a.total,0)+'円</b></p><p>連続値での最低費用：'+F(a.min,0)+'円。整数なら両隣の発注量を比較し、'+F(a.best,0)+'個が最適。</p><p class="hint">年間需要一定、欠品なし、補充が瞬時、価格一定、リードタイム・安全在庫等なしの基本モデル。</p>')}
+U.presets(cases,i=>{s={...base,...cases[i][1]};controls();render()});controls();render();U.tabQuiz([
+['年間需要10,000個、発注費用500円/回、保管費用100円/個・年のEOQは？',['約100個','約316個','500個'],1,'√(2×10,000×500÷100)＝約316.2個。'],
+['同じ年間需要・単価で発注量だけ増やすと？',['年間発注費用は増え、保管費用は減る','年間発注費用は減り、保管費用は増える','両方とも減る'],1,'発注回数D/Qは少なくなる一方、平均在庫Q/2は増えます。'],
+['基本EOQモデルの最適点では？',['保管費用＝発注費用','保管費用＝0','発注費用＝仕入費用'],0,'最適点では年間保管費用と年間発注費用が等しくなります。'],
+['需要量だけが4倍になった場合、EOQは？',['変化しない','2倍','4倍'],1,'EOQは需要量の平方根に比例するので√4＝2倍。']]);})();
