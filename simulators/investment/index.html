@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>投資評価｜NPV・IRRシミュレーター</title><meta name="description" content="割引率・キャッシュフローを動かして投資評価を学ぶ"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/assets/site-header.css"></head>
+<body>
+<header class="site-header"><h1 class="site-title"><a href="/">SOY Biz</a></h1><p class="site-tagline">Microsoft 365・Power Platform 活用支援</p></header><nav class="site-subnav" aria-label="ページ移動"><a href="/">トップページ</a><a href="/simulators/">学習用メニュー</a></nav>
+<main class="shell">
+<section class="intro"><p class="eyebrow">体験でわかる 資格試験対策</p><h1>投資評価シミュレーター</h1><p>今の100万円と将来の100万円は、なぜ同じ価値ではないのか。数値を動かして確かめよう。</p></section>
+<nav class="tabs" aria-label="学習モード"><button id="simTab" class="selected" aria-selected="true">シミュレーション</button><button id="quizTab" aria-selected="false">演習問題 <span>4問</span></button></nav>
+<div id="simPanel">
+<section class="preset card"><div><h2>まずはケースを選ぶ</h2><p>数値はあとから自由に調整できます。</p></div><div class="presets"><button data-preset="base" class="selected">基本ケース</button><button data-preset="profit">有利な投資</button><button data-preset="loss">不利な投資</button><button data-preset="tax">税引後CF</button></div></section>
+<div class="mobile-live" role="status"><div><span>NPV（万円）</span><strong id="mobileNPV"></strong></div><div><span>IRR</span><strong id="mobileIRR"></strong></div><div><span>投資判断</span><strong id="mobileDecision"></strong></div></div>
+<div class="work">
+<section class="card settings"><h2>投資条件</h2><p class="hint">金額の単位はすべて万円。</p><label for="invest">初期投資額 <strong><output id="investOut"></output> 万円</strong></label><input type="range" min="100" max="3000" step="50" id="invest" value="1000"><div class="ends"><span>100</span><span>3,000</span></div>
+<label for="rate">割引率（要求収益率） <strong><output id="rateOut"></output>%</strong></label><input type="range" min="0" max="30" step=".5" id="rate" value="8"><div class="ends"><span>0%</span><span>30%</span></div>
+<label for="years">投資期間 <strong><output id="yearsOut"></output>年</strong></label><input type="range" min="1" max="10" step="1" id="years" value="5"><div class="ends"><span>1年</span><span>10年</span></div>
+<label for="cf" id="cfLabel">年間CF（税引後） <strong><output id="cfOut"></output> 万円</strong></label><input type="range" min="0" max="1000" step="10" id="cf" value="250"><div class="ends"><span>0</span><span>1,000</span></div>
+<label for="salvage">最終年の売却額 <strong><output id="salvageOut"></output> 万円</strong></label><input type="range" min="0" max="1000" step="10" id="salvage" value="0"><div class="ends"><span>0</span><span>1,000</span></div>
+<div class="check"><input id="taxmode" type="checkbox"><label for="taxmode">減価償却と税効果を考慮する</label></div>
+<div id="taxBox" hidden><label for="tax">法人税率 <strong><output id="taxOut"></output>%</strong></label><input type="range" min="0" max="50" step="5" id="tax" value="30"><div class="ends"><span>0%</span><span>50%</span></div><p class="hint">定額法、残存簿価ゼロ、他の利益と通算可能と仮定。</p><div class="explain" id="taxFormula"></div></div>
+<div class="check"><input id="custom" type="checkbox"><label for="custom">年ごとにCFを入力する</label></div><div id="customBox" hidden></div><button id="reset" class="secondary">初期値に戻す</button>
+</section>
+<section class="results" aria-live="polite">
+<div class="decision" id="decision"><span id="decisionTag"></span><h2 id="decisionTitle"></h2><p id="decisionText"></p></div>
+<div class="stats"><div class="metric card"><span>正味現在価値 (NPV)</span><strong id="npvOut"></strong><small>万円</small></div><div class="metric card"><span>内部収益率 (IRR)</span><strong id="irrOut"></strong><small id="irrUnit">%</small></div><div class="metric card"><span>将来CFの現在価値合計</span><strong id="pvOut"></strong><small>万円</small></div></div>
+<div class="card chart"><div class="sectionhead"><div><h2>将来のお金を「今の価値」へ</h2><p>同じCFでも、受け取る時期が遅いほど現在価値は小さい。</p></div></div><div class="legend"><span><i class="swatch nominal"></i>受取CF</span><span><i class="swatch pv"></i>現在価値（PV）</span></div><svg id="cashChart" viewBox="0 0 720 310" role="img" aria-label="年別受取キャッシュフローと現在価値の比較"></svg><p class="caption" id="chartNote"></p></div>
+<div class="card chart"><h2>割引率とNPVの関係</h2><p>正の将来CFは、横軸を右に進むほど評価額が下がる。通常の投資ではNPVが0になる点がIRR。</p><svg id="rateChart" viewBox="0 0 720 310" role="img" aria-label="割引率と正味現在価値の曲線"></svg><p id="rateNote" class="caption"></p></div>
+</section>
+</div>
+<section class="card details"><div class="sectionhead"><div><h2>計算過程を確認する</h2><p>本試験で使える年表。各年のPVを足して初期投資を引く。</p></div><strong id="equation"></strong></div>
+<div class="table-scroll"><table><thead><tr><th>年</th><th>CF (万円)</th><th>現価係数</th><th>PV (万円)</th><th>累計割引CF（投資込み）</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+<div class="formulas"><article><h3>現在価値</h3><p class="formula">PV = CF ÷ (1 + r)<sup>t</sup></p><p>未来のCFを割引率で現在に換算。</p></article><article><h3>正味現在価値</h3><p class="formula">NPV = ΣPV − 初期投資</p><p>0以上なら要求収益率を満たす。</p></article><article><h3>内部収益率</h3><p class="formula">NPV = 0 となる r</p><p>通常のCFではIRRが要求収益率以上なら採択候補。</p></article></div></section>
+</div>
+<section id="quizPanel" class="card quiz" hidden><div class="sectionhead"><div><p class="eyebrow">オリジナル問題</p><h2>投資評価 4問チャレンジ</h2></div><strong id="progress"></strong></div><div id="quizBody"></div><div class="quizactions"><button id="checkAnswer" disabled>解答を確認</button><button id="nextQ" hidden>次の問題</button><button id="restart" hidden class="secondary">もう一度挑戦</button></div></section>
+<footer>学習用の仮定に基づくシミュレーターです。実際の投資・税務判断には使用しないでください。<br>データは外部に送信しません。<br><a href="/simulators/">学習用メニューへ戻る</a></footer>
+</main><script src="calc.js"></script><script src="app.js"></script></body></html>
