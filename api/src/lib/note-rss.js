@@ -6,7 +6,7 @@ const PROFILE = 'https://note.com/kouhei_sakai';
 const FEED = PROFILE + '/rss';
 const MAX_BYTES = 2_000_000;
 const MEDIA = 'http://search.yahoo.com/mrss/';
-const TTL = 300_000;
+const TTL = 900_000;
 const RETRY = 30_000;
 const STALE_MAX = 24 * 60 * 60 * 1000;
 const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"'「」『』]+|\b(?:[a-z0-9-]+\.)+(?:com|net|jp|org|ms|io|co|me|app|ly|cloud)\/[^\s<>"'「」『』]*/gi;
@@ -111,7 +111,7 @@ async function fetchRSS(fetchImpl=fetch) {
 }
 function createFeedCache({load=fetchRSS,now=Date.now,ttl=TTL,retry=RETRY,staleMax=STALE_MAX}={}) {
   let cached=null,pending=null,retryAt=0;
-  const response=(status)=>({status,rows:cached.rows,fetchedAt:new Date(cached.time).toISOString(),maxAge:status==='stale'?0:Math.max(0,Math.min(60,Math.floor((cached.time+ttl-now())/1000)))});
+  const response=(status)=>({status,rows:cached.rows,fetchedAt:new Date(cached.time).toISOString(),maxAge:status==='stale'?0:Math.max(0,Math.min(900,Math.floor((cached.time+ttl-now())/1000)))});
   const stale=()=>{if(cached&&now()-cached.time<=staleMax)return response('stale');throw Error('RSS unavailable');};
   return async function get(){
     if(cached&&now()-cached.time<ttl)return response('cache');
